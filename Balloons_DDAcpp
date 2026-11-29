@@ -1,0 +1,97 @@
+#include <GL/glut.h>
+#include <algorithm>
+#include <cmath>
+using namespace std;
+
+void DDA(int x1, int y1, int x2, int y2) {
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+    int steps = max(abs(dx), abs(dy));
+
+    if (steps == 0) {
+        glVertex2i(x1, y1);
+        return;
+    }
+
+    float x = x1, y = y1;
+    float xinc = (float)dx / steps;
+    float yinc = (float)dy / steps;
+
+    for (int i = 0; i <= steps; i++) {
+        glVertex2i(round(x), round(y));
+        x += xinc;
+        y += yinc;
+    }
+}
+
+void circlePoints(int xc, int yc, int x, int y) {
+    glVertex2i(xc + x, yc + y);
+    glVertex2i(xc - x, yc + y);
+    glVertex2i(xc + x, yc - y);
+    glVertex2i(xc - x, yc - y);
+
+    glVertex2i(xc + y, yc + x);
+    glVertex2i(xc - y, yc + x);
+    glVertex2i(xc + y, yc - x);
+    glVertex2i(xc - y, yc - x);
+}
+
+void DDA_Circle(int xc, int yc, int r) {
+    if (r == 0) {
+        glVertex2i(xc, yc);
+        return;
+    }
+
+    float x = 0, y = r;
+    int power = 1;
+
+    while (power <= r) {
+        power *= 2;
+    }
+
+    float e = 1.0f / power;
+
+    while (x <= y) {
+        circlePoints(xc, yc, round(x), round(y));
+        x += e * y;
+        y -= e * x;
+    }
+}
+
+void display() {
+    glClear(GL_COLOR_BUFFER_BIT);
+    glBegin(GL_POINTS);
+
+    glColor3f(0, 0, 0);
+    DDA(170, 260, 250, 100);
+    DDA(250, 320, 250, 100);
+    DDA(330, 260, 250, 100);
+
+    glColor3f(1, 0, 0);
+    DDA_Circle(170, 300, 40);
+
+    glColor3f(0, 0.6f, 0);
+    DDA_Circle(250, 360, 40);
+
+    glColor3f(0, 0, 1);
+    DDA_Circle(330, 300, 40);
+
+    glEnd();
+    glFlush();
+}
+
+int main(int argc, char** argv) {
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_SINGLE | GLUT_RGB);
+    glutInitWindowSize(500, 500);
+    glutCreateWindow("Bunch of Balloons");
+
+    glClearColor(1, 1, 1, 1);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(0, 500, 0, 500);
+
+    glutDisplayFunc(display);
+    glutMainLoop();
+    return 0;
+}
