@@ -1,91 +1,87 @@
+#include <iostream>
 #include <GL/glut.h>
-#include <algorithm>
-#include <cmath>
 using namespace std;
 
-int pixel[50][50] = {};  // 0 = white, 1 = black border, 2 = red fill
+// Compare two colours
+bool sameColor(float c1[], float c2[])
+{
+    return c1[0] == c2[0] &&
+           c1[1] == c2[1] &&
+           c1[2] == c2[2];
+}
 
-void DDA(int x1, int y1, int x2, int y2) {
-    int dx = x2 - x1;
-    int dy = y2 - y1;
-    int steps = max(abs(dx), abs(dy));
+// Colour a pixel
+void setPixel(int x, int y, float color[])
+{
+    glColor3fv(color);
 
-    if (steps == 0) {
-        pixel[x1][y1] = 1;
+    glBegin(GL_POINTS);
+    glVertex2i(x, y);
+    glEnd();
+}
+
+// Flood Fill Algorithm
+void floodFill(int x, int y, float oldColor[], float fillColor[])
+{
+    if(x < 0 || x >= 500 || y < 0 || y >= 500)
         return;
-    }
 
-    float x = x1, y = y1;
-    float xinc = (float)dx / steps;
-    float yinc = (float)dy / steps;
+    float pixel[3];
 
-    for (int i = 0; i <= steps; i++) {
-        pixel[(int)round(x)][(int)round(y)] = 1;
-        x += xinc;
-        y += yinc;
+    glReadPixels(x, y, 1, 1, GL_RGB, GL_FLOAT, pixel);
+
+    if(sameColor(pixel, oldColor) &&
+       !sameColor(pixel, fillColor))
+    {
+        setPixel(x, y, fillColor);
+
+        floodFill(x+1, y, oldColor, fillColor);
+        floodFill(x-1, y, oldColor, fillColor);
+        floodFill(x, y+1, oldColor, fillColor);
+        floodFill(x, y-1, oldColor, fillColor);
     }
 }
 
-void floodFill(int x, int y) {
-    if (x < 0 || x >= 50 || y < 0 || y >= 50)
-        return;
-
-    if (pixel[x][y] != 0)
-        return;
-
-    pixel[x][y] = 2;       // Fill this point before visiting neighbors
-
-    floodFill(x + 1, y);   // Right
-    floodFill(x - 1, y);   // Left
-    floodFill(x, y + 1);   // Up
-    floodFill(x, y - 1);   // Down
-}
-
-void display() {
+void display()
+{
     glClear(GL_COLOR_BUFFER_BIT);
+    glPointSize(1);
 
-    for (int x = 0; x < 50; x++) {
-        for (int y = 0; y < 50; y++) {
-            if (pixel[x][y] == 0)
-                continue;
+    // Draw white polygon boundary
+    glColor3f(1, 1, 1);
 
-            if (pixel[x][y] == 1)
-                glColor3f(0, 0, 0);  // Black border
-            else
-                glColor3f(1, 0, 0);  // Red fill
+    glBegin(GL_LINE_LOOP);
 
-            glRecti(x, y, x + 1, y + 1);
-        }
-    }
+    glVertex2i(200, 200);
+    glVertex2i(250, 200);
+    glVertex2i(250, 240);
+    glVertex2i(225, 260);
+    glVertex2i(200, 240);
+
+    glEnd();
+    glFlush();
+
+    float oldColor[] = {0, 0, 0};
+    float fillColor[] = {1, 0, 0};
+
+    // Seed point inside polygon
+    floodFill(225, 225, oldColor, fillColor);
 
     glFlush();
 }
 
-void init() {
-    glClearColor(1, 1, 1, 1);
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    gluOrtho2D(0, 50, 0, 50);
-
-    // Connect the six corners in order.
-    DDA(15, 35, 30, 35);
-    DDA(30, 35, 40, 25);
-    DDA(40, 25, 30, 15);
-    DDA(30, 15, 15, 15);
-    DDA(15, 15,  5, 25);
-    DDA( 5, 25, 15, 35);
-
-    floodFill(22, 25);  // Start at a white point inside the hexagon
-}
-
-int main(int argc, char** argv) {
+int main(int argc, char** argv)
+{
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_SINGLE | GLUT_RGB);
     glutInitWindowSize(500, 500);
-    glutCreateWindow("Hexagon - DDA and Flood Fill");
+    glutCreateWindow("Flood Fill Polygon");
 
-    init();
+    glClearColor(0, 0, 0, 1);
+    gluOrtho2D(0, 500, 0, 500);
+
     glutDisplayFunc(display);
     glutMainLoop();
+
     return 0;
 }
