@@ -1,78 +1,124 @@
+#include <iostream>
 #include <GL/glut.h>
+
+using namespace std;
 
 float angle = 0;
 
-int vertex[8][3] = {
-    {-1, -1, -1},
-    { 1, -1, -1},
-    { 1,  1, -1},
-    {-1,  1, -1},
-    {-1, -1,  1},
-    { 1, -1,  1},
-    { 1,  1,  1},
-    {-1,  1,  1}
-};
-
-void face(int a, int b, int c, int d) {
+// Draw cube
+void cube()
+{
     glBegin(GL_QUADS);
-    glVertex3iv(vertex[a]);
-    glVertex3iv(vertex[b]);
-    glVertex3iv(vertex[c]);
-    glVertex3iv(vertex[d]);
+
+    // Front face - Red
+    glColor3f(1, 0, 0);
+
+    glVertex3f(-1, -1, 1);
+    glVertex3f(1, -1, 1);
+    glVertex3f(1, 1, 1);
+    glVertex3f(-1, 1, 1);
+
+    // Back face - Green
+    glColor3f(0, 1, 0);
+
+    glVertex3f(-1, -1, -1);
+    glVertex3f(1, -1, -1);
+    glVertex3f(1, 1, -1);
+    glVertex3f(-1, 1, -1);
+
+    // Top face - Blue
+    glColor3f(0, 0, 1);
+
+    glVertex3f(-1, 1, -1);
+    glVertex3f(1, 1, -1);
+    glVertex3f(1, 1, 1);
+    glVertex3f(-1, 1, 1);
+
+    // Bottom face - Yellow
+    glColor3f(1, 1, 0);
+
+    glVertex3f(-1, -1, -1);
+    glVertex3f(1, -1, -1);
+    glVertex3f(1, -1, 1);
+    glVertex3f(-1, -1, 1);
+
+    // Right face - Magenta
+    glColor3f(1, 0, 1);
+
+    glVertex3f(1, -1, -1);
+    glVertex3f(1, 1, -1);
+    glVertex3f(1, 1, 1);
+    glVertex3f(1, -1, 1);
+
+    // Left face - Cyan
+    glColor3f(0, 1, 1);
+
+    glVertex3f(-1, -1, -1);
+    glVertex3f(-1, 1, -1);
+    glVertex3f(-1, 1, 1);
+    glVertex3f(-1, -1, 1);
+
     glEnd();
 }
 
-void display() {
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glMatrixMode(GL_MODELVIEW);
+void display()
+{
+    glClear(GL_COLOR_BUFFER_BIT |
+            GL_DEPTH_BUFFER_BIT);
+
     glLoadIdentity();
+
+    glTranslatef(0, 0, -6);
+
     glRotatef(angle, 1, 1, 0);
 
-    glColor3f(1, 0, 0);
-    face(4, 5, 6, 7);
-
-    glColor3f(0, 1, 0);
-    face(1, 0, 3, 2);
-
-    glColor3f(0, 0, 1);
-    face(0, 4, 7, 3);
-
-    glColor3f(1, 1, 0);
-    face(5, 1, 2, 6);
-
-    glColor3f(1, 0, 1);
-    face(7, 6, 2, 3);
-
-    glColor3f(0, 1, 1);
-    face(0, 1, 5, 4);
+    cube();
 
     glutSwapBuffers();
 }
 
-void spin(int value) {
-    angle += 1;
-    if (angle >= 360)
+// Animation function
+void timer(int value)
+{
+    angle = angle + 1;
+
+    if(angle >= 360)
+    {
         angle = 0;
+    }
 
     glutPostRedisplay();
-    glutTimerFunc(16, spin, 0);
+
+    glutTimerFunc(16, timer, 0);
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv)
+{
     glutInit(&argc, argv);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
+
+    glutInitDisplayMode(GLUT_DOUBLE |
+                        GLUT_RGB |
+                        GLUT_DEPTH);
+
     glutInitWindowSize(500, 500);
-    glutCreateWindow("Spinning Color Cube");
+    glutCreateWindow("Spinning Colour Cube");
+
+    glClearColor(0, 0, 0, 1);
 
     glEnable(GL_DEPTH_TEST);
-    glClearColor(1, 1, 1, 1);
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glOrtho(-2, 2, -2, 2, -2, 2);
+
+    gluPerspective(45, 1, 1, 100);
+
+    glMatrixMode(GL_MODELVIEW);
 
     glutDisplayFunc(display);
-    glutTimerFunc(16, spin, 0);
+
+    glutTimerFunc(0, timer, 0);
+
     glutMainLoop();
+
     return 0;
 }
