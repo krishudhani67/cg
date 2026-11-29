@@ -3,8 +3,7 @@
 #include <cmath>
 using namespace std;
 
-const int SIZE = 50;
-int pixel[SIZE][SIZE] = {};  // 0 = white, 1 = black border, 2 = red fill
+int pixel[50][50] = {};  // 0 = white, 1 = black border, 2 = red fill
 
 void DDA(int x1, int y1, int x2, int y2) {
     int dx = x2 - x1;
@@ -28,7 +27,7 @@ void DDA(int x1, int y1, int x2, int y2) {
 }
 
 void floodFill(int x, int y) {
-    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE)
+    if (x < 0 || x >= 50 || y < 0 || y >= 50)
         return;
 
     if (pixel[x][y] != 0)
@@ -45,8 +44,8 @@ void floodFill(int x, int y) {
 void display() {
     glClear(GL_COLOR_BUFFER_BIT);
 
-    for (int x = 0; x < SIZE; x++) {
-        for (int y = 0; y < SIZE; y++) {
+    for (int x = 0; x < 50; x++) {
+        for (int y = 0; y < 50; y++) {
             if (pixel[x][y] == 0)
                 continue;
 
@@ -66,7 +65,7 @@ void init() {
     glClearColor(1, 1, 1, 1);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluOrtho2D(0, SIZE, 0, SIZE);
+    gluOrtho2D(0, 50, 0, 50);
 
     // Connect the six corners in order.
     DDA(15, 35, 30, 35);
