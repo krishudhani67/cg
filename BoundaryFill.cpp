@@ -1,92 +1,87 @@
+#include <iostream>
 #include <GL/glut.h>
-#include <algorithm>
-#include <cmath>
 using namespace std;
 
-int pixel[50][50] = {};  // 0 = white, 1 = black border, 2 = red fill
+// Compare two colours
+bool sameColor(float c1[], float c2[])
+{
+    return c1[0] == c2[0] &&
+           c1[1] == c2[1] &&
+           c1[2] == c2[2];
+}
 
-void DDA(int x1, int y1, int x2, int y2) {
-    int dx = x2 - x1;
-    int dy = y2 - y1;
-    int steps = max(abs(dx), abs(dy));
+// Colour a pixel
+void setPixel(int x, int y, float color[])
+{
+    glColor3fv(color);
 
-    if (steps == 0) {
-        pixel[x1][y1] = 1;
+    glBegin(GL_POINTS);
+    glVertex2i(x, y);
+    glEnd();
+}
+
+// Boundary Fill Algorithm
+void boundaryFill(int x, int y, float boundaryColor[], float fillColor[])
+{
+    if(x < 0 || x >= 500 || y < 0 || y >= 500)
         return;
-    }
 
-    float x = x1, y = y1;
-    float xinc = (float)dx / steps;
-    float yinc = (float)dy / steps;
+    float pixel[3];
 
-    for (int i = 0; i <= steps; i++) {
-        pixel[(int)round(x)][(int)round(y)] = 1;
-        x += xinc;
-        y += yinc;
+    glReadPixels(x, y, 1, 1, GL_RGB, GL_FLOAT, pixel);
+
+    if(!sameColor(pixel, boundaryColor) &&
+       !sameColor(pixel, fillColor))
+    {
+        setPixel(x, y, fillColor);
+
+        boundaryFill(x+1, y, boundaryColor, fillColor);
+        boundaryFill(x-1, y, boundaryColor, fillColor);
+        boundaryFill(x, y+1, boundaryColor, fillColor);
+        boundaryFill(x, y-1, boundaryColor, fillColor);
     }
 }
 
-void boundaryFill(int x, int y) {
-    if (x < 0 || x >= 50 || y < 0 || y >= 50)
-        return;
-
-    // Stop at the border or at a point already filled.
-    if (pixel[x][y] == 1 || pixel[x][y] == 2)
-        return;
-
-    pixel[x][y] = 2;
-
-    boundaryFill(x + 1, y);  // Right
-    boundaryFill(x - 1, y);  // Left
-    boundaryFill(x, y + 1);  // Up
-    boundaryFill(x, y - 1);  // Down
-}
-
-void display() {
+void display()
+{
     glClear(GL_COLOR_BUFFER_BIT);
+    glPointSize(1);
 
-    for (int x = 0; x < 50; x++) {
-        for (int y = 0; y < 50; y++) {
-            if (pixel[x][y] == 0)
-                continue;
+    // Draw white polygon boundary
+    glColor3f(1, 1, 1);
 
-            if (pixel[x][y] == 1)
-                glColor3f(0, 0, 0);  // Black border
-            else
-                glColor3f(1, 0, 0);  // Red fill
+    glBegin(GL_LINE_LOOP);
 
-            glRecti(x, y, x + 1, y + 1);
-        }
-    }
+    glVertex2i(200, 200);
+    glVertex2i(250, 200);
+    glVertex2i(250, 240);
+    glVertex2i(225, 260);
+    glVertex2i(200, 240);
+
+    glEnd();
+    glFlush();
+
+    float boundaryColor[] = {1, 1, 1};
+    float fillColor[] = {0, 1, 0};
+
+    // Seed point inside polygon
+    boundaryFill(225, 225, boundaryColor, fillColor);
 
     glFlush();
 }
 
-void init() {
-    glClearColor(1, 1, 1, 1);
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    gluOrtho2D(0, 50, 0, 50);
-
-    // Join the six corners to form a closed boundary.
-    DDA(15, 35, 30, 35);
-    DDA(30, 35, 40, 25);
-    DDA(40, 25, 30, 15);
-    DDA(30, 15, 15, 15);
-    DDA(15, 15,  5, 25);
-    DDA( 5, 25, 15, 35);
-
-    boundaryFill(22, 25);  // Start inside the hexagon
-}
-
-int main(int argc, char** argv) {
+int main(int argc, char** argv)
+{
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_SINGLE | GLUT_RGB);
     glutInitWindowSize(500, 500);
-    glutCreateWindow("Hexagon - DDA and Boundary Fill");
+    glutCreateWindow("Boundary Fill Polygon");
 
-    init();
+    glClearColor(0, 0, 0, 1);
+    gluOrtho2D(0, 500, 0, 500);
+
     glutDisplayFunc(display);
     glutMainLoop();
+
     return 0;
 }
